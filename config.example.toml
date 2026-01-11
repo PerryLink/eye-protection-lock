@@ -1,0 +1,15 @@
+# Eye Protection Lock 配置示例
+# 将此文件复制到 ~/.config/eye-protection-lock/config.toml
+
+[general]
+# 自动触发锁屏的间隔秒数
+interval = 1800
+
+# 每次锁屏持续秒数
+duration = 60
+
+# 锁屏时显示的提示文本
+message = "请休息一下，放松眼睛。"
+
+# 日志级别：DEBUG / INFO / WARNING / ERROR
+log_level = "INFO"

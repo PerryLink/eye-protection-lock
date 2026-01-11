@@ -1,0 +1,51 @@
+[tool.poetry]
+name = "eye-protection-lock"
+version = "0.1.0"
+description = "强制护眼休息工具，提供全屏锁屏、基础守护进程和 Windows 服务管理命令"
+authors = ["PerryLink <novelnexusai@outlook.com>"]
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["eye-protection", "rest", "health", "productivity"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Utilities",
+]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<4.0"
+pynput = "^1.7.6"
+click = "^8.1.0"
+tomli = {version = "^2.0.1", python = "<3.11"}
+tomli-w = "^1.0.0"
+pywin32 = {version = "^305", markers = "sys_platform == 'win32'"}
+python-daemon = {version = "^3.0.0", markers = "sys_platform == 'linux'"}
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.0"
+black = "^23.0.0"
+mypy = "^1.0.0"
+
+[tool.poetry.scripts]
+eye-protection-lock = "eye_protection_lock.cli:main"
+
+[tool.black]
+line-length = 100
+target-version = ['py310', 'py311', 'py312']
+include = '\.pyi?$'
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
