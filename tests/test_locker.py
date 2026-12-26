@@ -230,11 +230,14 @@ def test_show_starts_keyboard_listener() -> None:
 def test_start_keyboard_listener_starts_listener(monkeypatch) -> None:
     lock_screen = LockScreen(duration=5, message="请休息一下，放松眼睛。")
     events: list[str] = []
+    captured: dict[str, object] = {}
     listener = object()
 
     class DummyKeyboardModule:
         @staticmethod
-        def Listener(on_press=None):
+        def Listener(on_press=None, suppress=False):
+            captured["suppress"] = suppress
+
             class DummyListener:
                 def start(self_inner) -> object:
                     events.append("started")
@@ -247,6 +250,7 @@ def test_start_keyboard_listener_starts_listener(monkeypatch) -> None:
     lock_screen._start_keyboard_listener()
 
     assert events == ["started"]
+    assert captured["suppress"] is True
 
 
 def test_start_keyboard_listener_uses_on_press_handler(monkeypatch) -> None:
@@ -255,7 +259,7 @@ def test_start_keyboard_listener_uses_on_press_handler(monkeypatch) -> None:
 
     class DummyKeyboardModule:
         @staticmethod
-        def Listener(on_press=None):
+        def Listener(on_press=None, suppress=False):
             captured["on_press"] = on_press
 
             class DummyListener:
@@ -271,13 +275,13 @@ def test_start_keyboard_listener_uses_on_press_handler(monkeypatch) -> None:
     assert captured["on_press"] == lock_screen._on_key_press
 
 
-def test_on_key_press_blocks_regular_keys() -> None:
+def test_on_key_press_keeps_listener_alive_for_regular_keys() -> None:
     lock_screen = LockScreen(duration=5, message="请休息一下，放松眼睛。")
 
-    assert lock_screen._on_key_press("a") is False
+    assert lock_screen._on_key_press("a") is True
 
 
-def test_on_key_press_allows_modifier_keys(monkeypatch) -> None:
+def test_on_key_press_keeps_listener_alive_for_modifier_keys(monkeypatch) -> None:
     lock_screen = LockScreen(duration=5, message="请休息一下，放松眼睛。")
 
     class DummyKey:
@@ -289,7 +293,7 @@ def test_on_key_press_allows_modifier_keys(monkeypatch) -> None:
     DummyKeyboard.Key = DummyKey
     monkeypatch.setattr("eye_protection_lock.locker.keyboard", DummyKeyboard)
 
-    assert lock_screen._on_key_press(DummyKeyboard.Key.ctrl_l) is None
+    assert lock_screen._on_key_press(DummyKeyboard.Key.ctrl_l) is True
 
 
 def test_create_window_stores_root_object() -> None:

@@ -49,3 +49,20 @@ def test_service_class_exposes_expected_service_name() -> None:
     from eye_protection_lock.windows_service_host import EyeProtectionWindowsService
 
     assert EyeProtectionWindowsService._svc_name_ == "EyeProtectionLock"
+
+
+def test_svc_stop_stops_active_daemon(monkeypatch) -> None:
+    from eye_protection_lock import windows_service_host
+
+    stopped = {"called": False}
+
+    class DummyDaemon:
+        def stop(self) -> None:
+            stopped["called"] = True
+
+    monkeypatch.setattr(windows_service_host, "_active_daemon", DummyDaemon())
+    service = object.__new__(windows_service_host.EyeProtectionWindowsService)
+
+    service.SvcStop()
+
+    assert stopped["called"] is True

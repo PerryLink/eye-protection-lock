@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import signal
-import time
+import threading
 from pathlib import Path
 
 from eye_protection_lock.config import Config
@@ -24,6 +24,7 @@ class EyeProtectionDaemon:
     def __init__(self, config: Config):
         self.config = config
         self.running = False
+        self._stop_event = threading.Event()
 
     def get_pid_file(self) -> Path:
         return get_app_dir() / "eye-protection-lock.pid"
@@ -39,15 +40,19 @@ class EyeProtectionDaemon:
     def run(self) -> None:
         self.write_pid_file()
         self.running = True
+        self._stop_event.clear()
         try:
             while self.running:
                 self.trigger_lock()
-                time.sleep(self.config.interval)
+                if self._stop_event.wait(self.config.interval):
+                    break
         finally:
+            self.running = False
             self.remove_pid_file()
 
     def stop(self) -> None:
         self.running = False
+        self._stop_event.set()
         try:
             pid = int(self.get_pid_file().read_text(encoding="utf-8").strip())
         except (OSError, ValueError):

@@ -29,13 +29,21 @@ def test_run_triggers_lock_and_sleeps(monkeypatch) -> None:
 
     def trigger_lock() -> None:
         events.append("lock")
-        daemon.stop()
 
-    def sleep(seconds: int) -> None:
-        events.append(seconds)
+    class DummyStopEvent:
+        def clear(self) -> None:
+            return None
+
+        def set(self) -> None:
+            return None
+
+        def wait(self, seconds: int) -> bool:
+            events.append(seconds)
+            daemon.running = False
+            return False
 
     daemon.trigger_lock = trigger_lock
-    monkeypatch.setattr("eye_protection_lock.daemon.time.sleep", sleep)
+    daemon._stop_event = DummyStopEvent()
 
     daemon.run()
 
@@ -89,13 +97,21 @@ def test_run_writes_pid_file_before_loop(monkeypatch, tmp_path) -> None:
         pid_file = tmp_path / "eye-protection-lock.pid"
         events.append(pid_file.read_text(encoding="utf-8"))
         events.append("lock")
-        daemon.stop()
 
-    def sleep(seconds: int) -> None:
-        events.append("sleep")
+    class DummyStopEvent:
+        def clear(self) -> None:
+            return None
+
+        def set(self) -> None:
+            return None
+
+        def wait(self, seconds: int) -> bool:
+            events.append("sleep")
+            daemon.running = False
+            return False
 
     daemon.trigger_lock = trigger_lock
-    monkeypatch.setattr("eye_protection_lock.daemon.time.sleep", sleep)
+    daemon._stop_event = DummyStopEvent()
 
     daemon.run()
 

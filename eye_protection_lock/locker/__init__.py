@@ -10,21 +10,6 @@ except Exception:
 
 class LockScreen:
     HINT_TEXT = "如需紧急中断，可使用系统安全选项或任务管理器结束相关进程。"
-    MODIFIER_KEY_NAMES = {
-        "ctrl",
-        "ctrl_l",
-        "ctrl_r",
-        "alt",
-        "alt_l",
-        "alt_r",
-        "alt_gr",
-        "cmd",
-        "cmd_l",
-        "cmd_r",
-        "shift",
-        "shift_l",
-        "shift_r",
-    }
 
     def __init__(self, duration: int, message: str):
         self.duration = duration
@@ -67,14 +52,15 @@ class LockScreen:
     def _start_keyboard_listener(self) -> None:
         if keyboard is None or not hasattr(keyboard, "Listener"):
             return
-        self.listener = keyboard.Listener(on_press=self._on_key_press).start()
+        self.listener = keyboard.Listener(
+            on_press=self._on_key_press, suppress=True
+        ).start()
 
     def _on_key_press(self, key) -> bool | None:
-        if keyboard is not None and hasattr(keyboard, "Key"):
-            for name in self.MODIFIER_KEY_NAMES:
-                if getattr(keyboard.Key, name, object()) is key:
-                    return None
-        return False
+        # Returning False would stop the pynput listener.  ``suppress=True``
+        # handles blocking the event at the OS hook layer, so always keep the
+        # listener alive while the lock screen is shown.
+        return True
 
     def _build_message_label(self):
         try:

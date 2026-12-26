@@ -17,6 +17,7 @@ A forceful break reminder for people who ignore gentle eye-care timers and need 
 
 - Windows-focused CLI with `lock-now`, `start`, `stop`, `status`, `install`, and `uninstall` commands.
 - Fullscreen black lock screen with centered reminder text and a visible countdown.
+- Keyboard input is suppressed while the lock screen is active.
 - Low-contrast emergency hint text at the bottom of the lock screen.
 - Background daemon flow with PID file management.
 - Native Windows service integration via `eye_protection_lock.windows_service_host`.
@@ -117,6 +118,7 @@ Apache License 2.0
 
 - 提供 `lock-now`、`start`、`stop`、`status`、`install`、`uninstall` 等 CLI 命令。
 - 支持全屏黑底锁屏界面，居中显示提示文本与倒计时。
+- 锁屏期间会拦截键盘输入。
 - 锁屏底部带有低对比度紧急提示文本。
 - 支持后台 daemon 运行方式，并维护 PID 文件。
 - 支持通过 `eye_protection_lock.windows_service_host` 接入原生 Windows 服务宿主。
